@@ -88,3 +88,23 @@ class Article(models.Model):
         )
         md_body = md.convert(self.body)
         return md_body, md.toc
+
+    def get_toc_data(self):
+        import re
+        toc_data = []
+        pattern = r'^(#{2,3})\s*([^\n]+)$'
+        lines = self.body.split('\n')
+        
+        for line in lines:
+            match = re.match(pattern, line)
+            if match:
+                hashes = match.group(1)
+                title = match.group(2)
+                level = len(hashes)
+                id = re.sub(r'[^\w\u4e00-\u9fff]+', '-', title).lower().strip('-')
+                
+                if level == 2:
+                    toc_data.append({"id": id, "title": title, "children": []})
+                elif level == 3 and toc_data:
+                    toc_data[-1]['children'].append({"id": id, "title": title})
+        return toc_data
