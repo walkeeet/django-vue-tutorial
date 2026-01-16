@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.contrib.auth.models import User
 
 from markdown import Markdown
+import re
 
 
 class Tag(models.Model):
@@ -88,3 +89,31 @@ class Article(models.Model):
         )
         md_body = md.convert(self.body)
         return md_body, md.toc
+
+    def get_toc_data(self):
+        toc_data = []
+        pattern = r'^(#{2,3})\s+(.+)$'
+        lines = self.body.split('\n')
+        
+        for line in lines:
+            match = re.match(pattern, line)
+            if match:
+                heading_level = len(match.group(1))
+                heading_text = match.group(2).strip()
+                heading_id = re.sub(r'[^a-zA-Z0-9\u4e00-\u9fa5]+', '-', heading_text).lower().strip('-')
+                
+                if heading_level == 2:
+                    toc_data.append({
+                        'id': heading_id,
+                        'text': heading_text,
+                        'level': 2,
+                        'children': []
+                    })
+                elif heading_level == 3 and toc_data:
+                    toc_data[-1]['children'].append({
+                        'id': heading_id,
+                        'text': heading_text,
+                        'level': 3
+                    })
+        
+        return toc_data
