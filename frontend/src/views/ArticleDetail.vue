@@ -14,8 +14,7 @@
             <div v-html="article.body_html" class="article-body"></div>
         </div>
         <div>
-            <h3>目录</h3>
-            <div v-html="article.toc_html" class="toc"></div>
+            <ArticleToc :toc-data="article.toc_data" />
         </div>
     </div>
 
@@ -29,13 +28,14 @@
     import BlogHeader from '@/components/BlogHeader.vue'
     import BlogFooter from '@/components/BlogFooter.vue'
     import Comments from '@/components/Comments.vue'
+    import ArticleToc from '@/components/ArticleToc.vue'
 
     import axios from 'axios';
 
 
     export default {
         name: 'ArticleDetail',
-        components: {BlogHeader, BlogFooter, Comments},
+        components: {BlogHeader, BlogFooter, Comments, ArticleToc},
         data: function () {
             return {
                 article: null
