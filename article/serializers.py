@@ -157,6 +157,7 @@ class ArticleDetailSerializer(ArticleBaseSerializer):
     id = serializers.IntegerField(read_only=True)
     body_html = serializers.SerializerMethodField()
     toc_html = serializers.SerializerMethodField()
+    toc_data = serializers.SerializerMethodField()
     comments = CommentSerializer(many=True, read_only=True)
 
     def get_body_html(self, obj):
@@ -164,6 +165,9 @@ class ArticleDetailSerializer(ArticleBaseSerializer):
 
     def get_toc_html(self, obj):
         return obj.get_md()[1]
+
+    def get_toc_data(self, obj):
+        return obj.get_toc_data()
 
     class Meta:
         model = Article
